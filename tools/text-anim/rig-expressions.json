@@ -1,0 +1,78 @@
+{
+  "2": {
+    "bend": null,
+    "squashExpression": null
+  },
+  "Path 1": {
+    "bend": null,
+    "squashExpression": null
+  },
+  "Path 2": {
+    "bend": null,
+    "squashExpression": null
+  },
+  "E": {
+    "bend": {
+      "start": "Path 1 Start",
+      "end": "Path 1 End",
+      "expression": {
+        "kind": "inertial",
+        "amp": 0.05,
+        "freq": 2,
+        "decay": 8,
+        "delay": 0,
+        "threshold": 0.01
+      }
+    },
+    "squashExpression": {
+      "kind": "jelly",
+      "amp": 0.08,
+      "freq": 4.5,
+      "decay": 8,
+      "delay": 0,
+      "threshold": 0.01
+    }
+  },
+  "H": {
+    "bend": {
+      "start": "Vector Start",
+      "end": "Vector End",
+      "expression": {
+        "kind": "inertial",
+        "amp": 0.05,
+        "freq": 2,
+        "decay": 9,
+        "delay": 0
+      }
+    },
+    "squashExpression": {
+      "kind": "jelly",
+      "amp": 0.08,
+      "freq": 4.5,
+      "decay": 8,
+      "delay": 0,
+      "threshold": 0.01
+    }
+  },
+  "T": {
+    "bend": {
+      "start": "Vector Start2",
+      "end": "Vector End2",
+      "expression": {
+        "kind": "inertial",
+        "amp": 0.05,
+        "freq": 2,
+        "decay": 8,
+        "delay": 0
+      }
+    },
+    "squashExpression": {
+      "kind": "jelly",
+      "amp": 0.08,
+      "freq": 4.5,
+      "decay": 8,
+      "delay": 0,
+      "threshold": 0.01
+    }
+  }
+}

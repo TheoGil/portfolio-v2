@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Prototype Théo</title>
+    <style>
+      :root { --bg: #f9f6f1; --ink: #1e1e1e; --accent: #e5322d; }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 24px; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      p { margin: 0 0 16px; max-width: 80ch; opacity: 0.75; }
+      .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 16px; }
+      .controls label { display: inline-flex; gap: 6px; align-items: center; }
+      input[type="range"] { width: 260px; }
+      .stages { display: flex; flex-direction: column; gap: 16px; }
+      .stage { position: relative; overflow: hidden; background: #fff; outline: 1px solid #0001; margin: 0; }
+      .stage video, .stage svg { position: absolute; left: 0; top: 0; }
+      .stage figcaption { position: absolute; left: 8px; top: 6px; font-size: 12px; opacity: 0.6; z-index: 2; }
+      .glyph { fill: var(--ink); transition: fill 0.2s; }
+      .overlay .glyph { fill: var(--accent); fill-opacity: 0.45; }
+      .done .glyph:hover { fill: var(--glyph-hover, var(--accent)); fill-opacity: 1; cursor: pointer; }
+      [hidden] { display: none !important; }
+      output { font-variant-numeric: tabular-nums; min-width: 6ch; display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <h1>Prototype : « Théo » avec le rig AE réimplémenté</h1>
+    <p>
+      Vidéo After Effects (référence) comparée aux tracés SVG calculés depuis le JSON. « Lottie brut » = données
+      telles qu'exportées (ce que lottie-web affiche), « Rig » = avec CC Bend It, squash, bulge et rebonds
+      réimplémentés. Une fois l'animation terminée, survoler une lettre change sa couleur. Flèches ← → : frame par frame.
+    </p>
+    <div class="controls">
+      <button id="play">Lecture</button>
+      <label>Frame <input id="scrub" type="range" /> <output id="frameOut"></output></label>
+      <label>Vitesse
+        <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option><option value="0.1">0.1×</option></select>
+      </label>
+      <label>Tracé <select id="source"><option value="rig">Rig</option><option value="raw">Lottie brut</option></select></label>
+      <label>Vue
+        <select id="mode"><option value="side">Côte à côte</option><option value="overlay">Superposition</option></select>
+      </label>
+    </div>
+    <div class="stages">
+      <figure class="stage" id="videoStage"><figcaption>After Effects</figcaption></figure>
+      <figure class="stage" id="svgStage"><figcaption>SVG</figcaption></figure>
+    </div>
+
+    <script type="module">
+      const data = await (await fetch("./preview/frames.json")).json();
+      const [vx, vy, vw, vh] = data.view;
+      const scale = Math.min(1, (innerWidth - 48) / vw);
+      const $ = (id) => document.getElementById(id);
+      const HOVER = { T: "#e5322d", H: "#2d6be5", E: "#1f9d55", O: "#e5a12d" };
+
+      const video = document.createElement("video");
+      video.src = "./Hero_Text_5.webm";
+      video.muted = true;
+      video.playsInline = true;
+      Object.assign(video.style, { width: `${data.comp[0] * scale}px`, transform: `translate(${-vx * scale}px, ${-vy * scale}px)` });
+
+      // One <path> per glyph; track mattes (floor, O counter) as an SVG mask.
+      const svgNS = "http://www.w3.org/2000/svg";
+      let uid = 0;
+      function makeSvg() {
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("viewBox", data.view.join(" "));
+        svg.setAttribute("width", vw * scale);
+        svg.setAttribute("height", vh * scale);
+        const glyphs = {};
+        for (const id of data.glyphs) {
+          const maskId = `m${uid++}`;
+          svg.insertAdjacentHTML("beforeend", `
+            <mask id="${maskId}" maskUnits="userSpaceOnUse" x="0" y="0" width="${data.comp[0]}" height="${data.comp[1]}">
+              <rect width="${data.comp[0]}" height="${data.comp[1]}" fill="white"/><path fill="black"/>
+            </mask>
+            <path class="glyph" mask="url(#${maskId})" style="--glyph-hover:${HOVER[id]}"/>`);
+          glyphs[id] = { fill: svg.lastElementChild, hole: svg.querySelector(`#${maskId} path`) };
+        }
+        return { svg, glyphs };
+      }
+      const side = makeSvg(), over = makeSvg();
+      for (const stage of [$("videoStage"), $("svgStage")]) Object.assign(stage.style, { width: `${vw * scale}px`, height: `${vh * scale}px` });
+      $("videoStage").append(video, over.svg);
+      $("svgStage").append(side.svg);
+
+      $("scrub").min = data.first;
+      $("scrub").max = data.last;
+      let current = data.first;
+      function draw(f) {
+        current = Math.max(data.first, Math.min(data.last, f));
+        const fr = data.frames[current - data.first][$("source").value];
+        for (const { glyphs } of [side, over])
+          for (const id of data.glyphs) {
+            glyphs[id].fill.setAttribute("d", fr[id].fill);
+            glyphs[id].hole.setAttribute("d", fr[id].hole);
+          }
+        $("scrub").value = current;
+        $("frameOut").textContent = `${current} / ${data.last}`;
+        document.body.classList.toggle("done", current >= data.last);
+      }
+
+      function applyMode() {
+        const overlay = $("mode").value === "overlay";
+        $("svgStage").hidden = overlay;
+        over.svg.style.display = overlay ? "" : "none";
+        $("videoStage").classList.toggle("overlay", overlay);
+      }
+
+      // keep the SVG in sync with the frame the video presents (while playing;
+      // when paused, the frame comes from seek())
+      const onFrame = (_, meta) => {
+        if (!video.paused) draw(Math.floor(meta.mediaTime * data.fps + 0.01));
+        video.requestVideoFrameCallback(onFrame);
+      };
+      video.requestVideoFrameCallback(onFrame);
+      video.addEventListener("ended", () => { $("play").textContent = "Lecture"; draw(data.last); });
+
+      const seek = (f) => { video.currentTime = (f + 0.25) / data.fps; draw(f); };
+      const pause = () => { video.pause(); $("play").textContent = "Lecture"; };
+      $("scrub").addEventListener("input", (e) => { pause(); seek(+e.target.value); });
+      $("speed").addEventListener("change", (e) => (video.playbackRate = +e.target.value));
+      $("source").addEventListener("change", () => draw(current));
+      $("mode").addEventListener("change", applyMode);
+      $("play").addEventListener("click", () => {
+        if (!video.paused) return pause();
+        if (current >= data.last) seek(data.first);
+        video.play();
+        $("play").textContent = "Pause";
+      });
+      addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        pause();
+        seek(current + (e.key === "ArrowRight" ? 1 : -1));
+      });
+
+      // ?f=20&mode=overlay&source=raw
+      const params = new URLSearchParams(location.search);
+      for (const key of ["mode", "source"]) if (params.has(key)) $(key).value = params.get(key);
+      applyMode();
+      seek(+(params.get("f") ?? data.first));
+    </script>
+  </body>
+</html>

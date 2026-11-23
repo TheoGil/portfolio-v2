@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "bake:its-a-me": "node tools/text-anim/bake.mjs"
   },
   "devDependencies": {
     "sass-embedded": "^1.108.2",

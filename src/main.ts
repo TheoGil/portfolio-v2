@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { BOUNCY_LINES } from "./bouncy-lines.ts";
+import { ITS_A_ME } from "./its-a-me.ts";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -131,5 +132,6 @@ const WORKS = {
     this.hoverCallbacks = [];
   },
 };
+ITS_A_ME.enable();
 WORKS.enable();
 BOUNCY_LINES.enable();
