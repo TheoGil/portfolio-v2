@@ -121,6 +121,38 @@ export const Shapes = {
       return out;
     });
   },
+
+  /**
+   * Replaces the points of each loop with points evenly spaced along it, about
+   * `spacing` apart (at least `minPoints` per loop). Unlike `subdivide`, it
+   * can also remove points. Sharp corners between two samples are cut.
+   */
+  resample(shape: Shape, spacing: number, minPoints = 8): Shape {
+    return shape.map((loop) => {
+      const n = loop.length;
+      const lengths: number[] = [];
+      let perimeter = 0;
+      for (let i = 0; i < n; i++) {
+        const a = loop[i];
+        const b = loop[(i + 1) % n];
+        lengths.push(Math.hypot(b.x - a.x, b.y - a.y));
+        perimeter += lengths[i];
+      }
+      const count = Math.max(minPoints, Math.round(perimeter / spacing));
+      const out: Loop = [];
+      let edge = 0;
+      let edgeStart = 0;
+      for (let k = 0; k < count; k++) {
+        const target = (k / count) * perimeter;
+        while (edge < n - 1 && edgeStart + lengths[edge] < target) edgeStart += lengths[edge++];
+        const t = lengths[edge] > 0 ? (target - edgeStart) / lengths[edge] : 0;
+        const a = loop[edge];
+        const b = loop[(edge + 1) % n];
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+      return out;
+    });
+  },
 };
 
 /** Shoelace formula. Positive when the loop runs so that (dy, -dx) is its outward normal. */

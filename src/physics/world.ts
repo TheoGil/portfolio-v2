@@ -154,8 +154,9 @@ export class World {
         if (B.minY > A.maxY || B.maxY < A.minY) continue;
         if (A.isStatic && B.isStatic) continue;
         if (!canCollide(A.collisionFilter, B.collisionFilter)) continue;
-        detect(A, B, contacts, this.penetrationThreshold, h, this.stamp);
-        detect(B, A, contacts, this.penetrationThreshold, h, this.stamp);
+        // Points of a body with pointCollisions: false (pushers) are not tested
+        if (A.pointCollisions) detect(A, B, contacts, this.penetrationThreshold, h, this.stamp);
+        if (B.pointCollisions) detect(B, A, contacts, this.penetrationThreshold, h, this.stamp);
       }
     }
 
@@ -171,6 +172,7 @@ export class World {
 
     for (const body of this.bodies) {
       if (body.isRigid) body.syncPointsFromFrame();
+      else body.limitDeformation(stamp);
     }
   }
 }

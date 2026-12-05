@@ -69,6 +69,9 @@ export function canCollide(a: CollisionFilter, b: CollisionFilter) {
  *    sub-step (`prevStamp`), the same edge or one of its neighbours (sliding).
  *    Keeps resting and crushed contacts on the right side.
  * 3. Closest edge.
+ *
+ * `prevStamp` is the previous sub-step: contacts and releases are matched
+ * with it, and the current one is `prevStamp + 1`.
  */
 export function detect(
   A: Body,
@@ -79,10 +82,13 @@ export function detect(
   prevStamp: number,
 ) {
   const { px: apx, py: apy, vx: avx, vy: avy, warmStamp, warmBody, warmEdge } = A;
+  const { clampStamp, releaseStamp, releaseBody } = A;
   const { px, py, next, prev } = B;
   const edges = B.pointCount;
   const thresholdSq = threshold * threshold;
   const { minX, minY, maxX, maxY } = B;
+  const pusher = !B.pointCollisions;
+  const stamp = prevStamp + 1;
 
   for (let i = 0; i < A.pointCount; i++) {
     const x = apx[i];
@@ -97,6 +103,18 @@ export function detect(
       if (y1 > y !== y2 > y && x < px[e] + ((y - y1) * (px[j] - px[e])) / (y2 - y1)) inside = !inside;
     }
     if (!inside) continue;
+
+    // Pushers release the points stopped by their deformation limit (at the
+    // previous sub-step), and keep them released as long as they stay inside:
+    // the pusher passes through instead of fighting the limit.
+    if (
+      pusher &&
+      (clampStamp[i] === prevStamp || (releaseStamp[i] === prevStamp && releaseBody[i] === B.id))
+    ) {
+      releaseStamp[i] = stamp;
+      releaseBody[i] = B.id;
+      continue;
+    }
 
     // Motion of the point relative to B during the last integration:
     // from (qx, qy) to (x, y)

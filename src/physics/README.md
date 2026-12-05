@@ -64,7 +64,7 @@ ctx.restore();
 
 `isStatic: true` makes any body static: not simulated, but it can be moved with `setPosition` / `setAngle` and pushes things smoothly (moving platforms). A `shape` body with `kinematic: true` has its rest frame driven by `setPosition` / `setAngle`: a squishy moving platform.
 
-Shapes are lists of loops, read with the even-odd rule: a loop inside another one is a hole, disjoint loops make a compound body. Loops must not overlap. Helpers: `Shapes.rectangle / circle / ellipse / polygon / star / ring / fromVertices / combine / translate / rotate / scale / subdivide`, and the matching `Bodies.*` factories, plus `Bodies.compound` and `Bodies.fromShape`.
+Shapes are lists of loops, read with the even-odd rule: a loop inside another one is a hole, disjoint loops make a compound body. Loops must not overlap. Helpers: `Shapes.rectangle / circle / ellipse / polygon / star / ring / fromVertices / combine / translate / rotate / scale / subdivide / resample` (`resample` evenly respaces the points of a loop, it can also remove some), and the matching `Bodies.*` factories, plus `Bodies.compound` and `Bodies.fromShape`.
 
 ### Options
 
@@ -80,6 +80,7 @@ Shapes are lists of loops, read with the even-odd rule: a loop inside another on
 | `edgeStiffness`, `edgeDamping` | 2500 / 1500, 12 | edge springs |
 | `bendStiffness`, `bendDamping` | 0 | springs between points i and i+2 |
 | `shapeStiffness`, `shapeDamping` | 0 / 600, 8 / 12 | shape matching (damping alone damps deformation only) |
+| `maxDeformation` | Infinity | max distance (px) of a point from its place in the rest shape: a hard limit, nothing pushes a point farther (can be changed live) |
 | `pressure` | 600 | firmness of `pressure` bodies |
 | `inflation` | 1 | gas amount, > 1 inflates, < 1 deflates (can be changed live) |
 | `collisionFilter` | `{ category: 1, mask: all, group: 0 }` | same semantics as matter.js |
@@ -90,7 +91,7 @@ Stiffness and damping values are normalized by point mass (they are acceleration
 
 `setPosition`, `setAngle`, `setVelocity`, `setAngularVelocity`, `setPressure`, `applyForce`, `applyTorque`, `applyImpulse`, `containsPoint`, `closestPoint`, `getTransform`, `area`.
 
-`setPressure` changes the firmness of a soft body live and re-tensions its edges, so it keeps its size (assigning `body.pressure` directly would inflate or deflate it).
+`setPressure` changes the firmness of a soft body live and re-tensions its edges, so it keeps its size (assigning `body.pressure` directly would inflate or deflate it). `setEdgeStiffness(stiffness, damping?)` does the same for the edge springs.
 
 ## Springs
 

@@ -33,6 +33,21 @@ export interface BodyOptions {
    * instead of following the points. Makes squishy moving platforms.
    */
   kinematic?: boolean;
+  /**
+   * Soft bodies only: max distance (px) between a point and its place in the
+   * rest shape, as fitted by shape matching. A hard limit: whatever pushes a
+   * point (contacts, springs, pressure), it stops there. Infinity disables.
+   */
+  maxDeformation?: number;
+  /**
+   * false makes a "pusher" (pointer, tool): its points are never tested inside
+   * other bodies, only the points of other bodies are pushed out of it. It can
+   * go inside a soft body and only touch the points it overlaps.
+   * Points stopped by their `maxDeformation` are released by a pusher until
+   * they leave it: it passes through them instead of fighting the limit.
+   * Defaults to true.
+   */
+  pointCollisions?: boolean;
   /** Total mass. Defaults to `area * density`. */
   mass?: number;
   density?: number;
@@ -162,6 +177,11 @@ export class Body {
   readonly warmEdge: Int32Array;
   readonly warmBody: Int32Array;
   readonly warmStamp: Int32Array;
+  /** @internal Sub-step at which the point was last stopped by `maxDeformation`. */
+  readonly clampStamp: Int32Array;
+  /** @internal Sub-step and body of the last pusher that released the point. */
+  readonly releaseStamp: Int32Array;
+  readonly releaseBody: Int32Array;
 
   // --- Frame. State of rigid/static bodies, derived from points for soft ones. ---
   x = 0;
@@ -186,6 +206,10 @@ export class Body {
   restitution: number;
   airFriction: number;
   gravityScale: number;
+  /** Soft bodies only, see `BodyOptions.maxDeformation`. Can be changed live. */
+  maxDeformation: number;
+  /** See `BodyOptions.pointCollisions`. */
+  pointCollisions: boolean;
   readonly collisionFilter: CollisionFilter;
 
   // --- Soft tuning (absolute values, already multiplied by point mass) ---
@@ -199,7 +223,7 @@ export class Body {
   /** Gas pressure, already multiplied by point mass. Change it with `setPressure`. */
   pressure: number;
   /** Base stiffness of edge springs, normalized (before auto-stiffening). */
-  private readonly edgeStiffness: number;
+  private edgeStiffness: number;
   /**
    * Gas amount relative to the rest area. Pressure follows the ideal gas law:
    * P = pressure * inflation * restArea / area
@@ -211,6 +235,14 @@ export class Body {
   private readonly gasLoops: number[] = [];
   /** Area enclosed by the outer loops, at rest. */
   private readonly gasRestArea: number;
+  /**
+   * Cancels the net internal force of each point at rest (gas + pre-tensioned
+   * edges), in the rest frame. A uniform edge tension only balances the gas on
+   * round outlines: without it, other shapes would warp at rest.
+   */
+  private readonly restBiasX: Float64Array;
+  private readonly restBiasY: Float64Array;
+  private hasRestBias = false;
 
   // --- Bounds ---
   minX = 0;
@@ -271,6 +303,9 @@ export class Body {
     this.warmEdge = new Int32Array(n);
     this.warmBody = new Int32Array(n);
     this.warmStamp = new Int32Array(n);
+    this.clampStamp = new Int32Array(n).fill(-1);
+    this.releaseStamp = new Int32Array(n).fill(-1);
+    this.releaseBody = new Int32Array(n);
 
     let index = 0;
     for (const loop of loops) {
@@ -340,6 +375,8 @@ export class Body {
     this.restitution = options.restitution ?? 0;
     this.airFriction = options.airFriction ?? 0.05;
     this.gravityScale = options.gravityScale ?? 1;
+    this.maxDeformation = options.maxDeformation ?? Infinity;
+    this.pointCollisions = options.pointCollisions ?? true;
     this.collisionFilter = {
       category: options.collisionFilter?.category ?? 1,
       mask: options.collisionFilter?.mask ?? 0xffffffff,
@@ -368,6 +405,8 @@ export class Body {
     this.pressure = 0;
     this.inflation = options.inflation ?? 1;
     this.edgeStiffness = options.edgeStiffness ?? defaults.edgeStiffness;
+    this.restBiasX = new Float64Array(n);
+    this.restBiasY = new Float64Array(n);
     if (this.isSoft) {
       // Edge springs come first: spring i is the edge from point i to next[i]
       const edgeD = options.edgeDamping ?? defaults.edgeDamping;
@@ -381,6 +420,7 @@ export class Body {
           if (j !== i) this.addSpring(i, j, bendK, bendD);
         }
       }
+      this.updateRestBias();
     }
 
     // Placement
@@ -450,6 +490,76 @@ export class Body {
         this.springRest[i] = loopK > 0 ? Math.max(length * 0.05, length - tension / loopK) : length;
       }
     }
+    this.updateRestBias();
+  }
+
+  /**
+   * Net internal force of each point in the rest shape (springs + gas at its
+   * rest area), stored negated in restBias so that the rest shape is an exact
+   * equilibrium, whatever the shape. Zero (and skipped) for round outlines.
+   */
+  private updateRestBias() {
+    const { lx, ly, restBiasX: bx, restBiasY: by } = this;
+    if (!bx) return; // springs are still being built
+    bx.fill(0);
+    by.fill(0);
+    const { springA, springB, springRest, springK } = this;
+    for (let s = 0; s < springA.length; s++) {
+      const a = springA[s];
+      const b = springB[s];
+      const dx = lx[b] - lx[a];
+      const dy = ly[b] - ly[a];
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 1e-9) continue;
+      const f = (springK[s] * (dist - springRest[s])) / dist;
+      bx[a] += f * dx;
+      by[a] += f * dy;
+      bx[b] -= f * dx;
+      by[b] -= f * dy;
+    }
+    if (this.pressure !== 0 && this.gasRestArea > 0) {
+      const half = 0.5 * this.pressure;
+      const { next, gasLoops } = this;
+      for (let g = 0; g < gasLoops.length; g += 2) {
+        for (let i = gasLoops[g]; i < gasLoops[g + 1]; i++) {
+          const j = next[i];
+          const ex = lx[j] - lx[i];
+          const ey = ly[j] - ly[i];
+          bx[i] += ey * half;
+          by[i] -= ex * half;
+          bx[j] += ey * half;
+          by[j] -= ex * half;
+        }
+      }
+    }
+    let max = 0;
+    for (let i = 0; i < this.pointCount; i++) {
+      bx[i] = -bx[i];
+      by[i] = -by[i];
+      max = Math.max(max, Math.abs(bx[i]), Math.abs(by[i]));
+    }
+    this.hasRestBias = max > 1e-6 * this.pointMass;
+  }
+
+  /**
+   * Sets the stiffness and damping of the edge springs of a soft body, same
+   * unit as the `edgeStiffness` / `edgeDamping` options. Edges are re-tensioned
+   * for the current gas pressure, so the body keeps its rest size (assigning
+   * `springK` directly would inflate or deflate a pressurized body).
+   */
+  setEdgeStiffness(stiffness: number, damping?: number) {
+    if (!this.isSoft) return;
+    this.edgeStiffness = stiffness;
+    const m = this.pointMass;
+    // Edge springs come first: spring i links point i to next[i]
+    for (let i = 0; i < this.pointCount; i++) {
+      const j = this.next[i];
+      this.springK[i] = stiffness * m;
+      this.springRest[i] = Math.hypot(this.lx[j] - this.lx[i], this.ly[j] - this.ly[i]);
+      if (damping !== undefined) this.springD[i] = damping * m;
+    }
+    // Pre-tension of the outer loops, for the current pressure
+    this.setPressure(this.pressure / m);
   }
 
   /** Current area of the material (holes subtracted). */
@@ -773,6 +883,17 @@ export class Body {
         fy[i] += k * (this.y + ry - py[i]) + d * (this.velocityY + w * rx - vy[i]);
       }
     }
+
+    // Keeps the rest shape in equilibrium (see updateRestBias), rotated with the frame
+    if (this.hasRestBias) {
+      const { restBiasX: bx, restBiasY: by } = this;
+      const c = this.cos;
+      const s = this.sin;
+      for (let i = 0; i < this.pointCount; i++) {
+        fx[i] += c * bx[i] - s * by[i];
+        fy[i] += s * bx[i] + c * by[i];
+      }
+    }
   }
 
   /** @internal Semi-implicit Euler. */
@@ -837,6 +958,44 @@ export class Body {
       py[i] = this.y + ry;
       vx[i] = this.velocityX - w * ry;
       vy[i] = this.velocityY + w * rx;
+    }
+  }
+
+  /**
+   * @internal Soft bodies: brings back the points farther than
+   * `maxDeformation` from their place in the rest shape, and removes their
+   * velocity away from it (relative to the frame motion). `stamp` is the
+   * current sub-step, recorded on stopped points for pushers (see `detect`).
+   */
+  limitDeformation(stamp: number) {
+    const max = this.maxDeformation;
+    if (!this.isSoft || !(max < Infinity)) return;
+    // The frame must match the current points, or a fast moving body would be
+    // held back as a whole. Kinematic frames are driven, not fitted.
+    if (!this.kinematic) this.updateFrame();
+    const { px, py, vx, vy, lx, ly } = this;
+    const c = this.cos;
+    const s = this.sin;
+    const w = this.angularVelocity;
+    const maxSq = max * max;
+    for (let i = 0; i < this.pointCount; i++) {
+      const rx = c * lx[i] - s * ly[i];
+      const ry = s * lx[i] + c * ly[i];
+      const dx = px[i] - this.x - rx;
+      const dy = py[i] - this.y - ry;
+      const distSq = dx * dx + dy * dy;
+      if (distSq <= maxSq) continue;
+      const dist = Math.sqrt(distSq);
+      const nx = dx / dist;
+      const ny = dy / dist;
+      px[i] -= nx * (dist - max);
+      py[i] -= ny * (dist - max);
+      this.clampStamp[i] = stamp;
+      const away = (vx[i] - this.velocityX + w * ry) * nx + (vy[i] - this.velocityY - w * rx) * ny;
+      if (away > 0) {
+        vx[i] -= nx * away;
+        vy[i] -= ny * away;
+      }
     }
   }
 
