@@ -6,6 +6,7 @@
 @use "./sections/intro";
 @use "./sections/work";
 @use "./sections/case-studies";
+@use "./sections/background-canvas";
 
 :root {
   font-size: 18px;
@@ -23,5 +24,7 @@
 }
 
 body {
+  position: relative; // containing block for .background-canvas-wrapper
+  display: flow-root; // keeps children's margins inside body so it starts at y = 0
   margin: 0;
 }

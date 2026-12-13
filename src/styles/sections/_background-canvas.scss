@@ -1,0 +1,13 @@
+.background-canvas-wrapper {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.background-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}

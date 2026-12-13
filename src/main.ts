@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import { BOUNCY_LINES } from "./bouncy-lines.ts";
 import { ITS_A_ME } from "./its-a-me.ts";
+import { BACKGROUND_CANVAS } from "./backgroundCanvas.ts";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -135,3 +136,10 @@ const WORKS = {
 ITS_A_ME.enable();
 WORKS.enable();
 BOUNCY_LINES.enable();
+
+BACKGROUND_CANVAS.setSize();
+BACKGROUND_CANVAS.render();
+
+window.addEventListener("resize", () => {
+  BACKGROUND_CANVAS.onResize();
+});
