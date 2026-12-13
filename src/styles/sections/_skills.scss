@@ -1,0 +1,39 @@
+@use "../mixins" as *;
+
+.skills {
+  @include fluid("padding-block", 97px, 179px);
+
+  background-color: var(--c-bg-negative);
+  color: var(--c-text-negative);
+}
+
+.skills__title,
+// WIP
+.skills__subtitle {
+  @include fluid("margin-bottom", 48px, 66px);
+}
+
+.skills__list {
+  // WIP
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 50px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.skills__item {
+  @include fluid("width", 300px, 546px);
+  @include fluid("height", 103px, 208px);
+  @include fluid("font-size", 28px, 48px);
+
+  display: grid;
+  place-items: center;
+  border-radius: 500px;
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  text-transform: uppercase;
+}
