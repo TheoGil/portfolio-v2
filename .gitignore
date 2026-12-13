@@ -33,3 +33,7 @@ dist-ssr
 
 # Text animation debug data (node tools/text-anim/build-preview.mjs)
 tools/text-anim/preview/frames.json
+
+#AOC
+AOC.html
+src/AOC.js
