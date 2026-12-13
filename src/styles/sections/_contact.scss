@@ -1,0 +1,47 @@
+@use "../mixins" as *;
+
+.contact {
+  @include fluid("padding-block", 108px, 267px);
+}
+
+.contact__title {
+  @include fluid("font-size", 40px, 72px);
+  @include fluid("margin-bottom", 71px, 94px);
+}
+
+.contact__link {
+  @include fluid("font-size", 28px, 48px);
+  @include fluid("padding-block", 36px, 59px);
+  @include fluid("padding-inline", 43px, 97px);
+  @include fluid("margin-bottom", 100px, 143px);
+
+  display: inline-block;
+  background-color: var(--c-bg-negative);
+  color: var(--c-text-negative);
+  text-wrap: nowrap;
+  border-radius: 500px;
+  text-decoration: none;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.socials {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @media (min-width: 500px) {
+    gap: 0;
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+.socials__item {
+  @include fluid("font-size", 15px, 18px);
+
+  padding: 16px 32px;
+  color: var(--c-text);
+  text-decoration: none;
+  text-transform: uppercase;
+}
