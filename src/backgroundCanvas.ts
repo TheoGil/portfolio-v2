@@ -19,112 +19,112 @@ interface Dude {
   };
 }
 
-const DUDES: Dude[] = [
-  // Yellow circle
-  {
-    position: {
-      mobile: { x: 40, y: 185 },
-      desktop: { x: 296, y: 303 },
-    },
-    radius: { mobile: 82, desktop: 129 },
-  },
-  // Blue square
-  {
-    position: {
-      mobile: { x: 28, y: 621 },
-      desktop: { x: 247, y: 663 },
-    },
-    radius: { mobile: 83, desktop: 99 },
-  },
-  // Blue triangle
-  {
-    position: {
-      mobile: { x: 412, y: 207 },
-      desktop: { x: 1342, y: 295 },
-    },
-    radius: { mobile: 86, desktop: 140 },
-  },
-  // Red square
-  {
-    position: {
-      mobile: { x: 424, y: 622 },
-      desktop: { x: 1438, y: 767 },
-    },
-    radius: { mobile: 88, desktop: 131 },
-  },
-  // Pink dot (deco), no mobile counterpart
-  {
-    position: {
-      mobile: { x: 1590, y: 521 },
-      desktop: { x: 1590, y: 521 },
-    },
-    radius: { mobile: 48, desktop: 48 },
-  },
-  // Brown triangle (deco)
-  {
-    position: {
-      mobile: { x: 326, y: 881 },
-      desktop: { x: 508, y: 836 },
-    },
-    radius: { mobile: 41, desktop: 71 },
-  },
-  // Red circle, no mobile counterpart: just off the left edge
-  {
-    position: {
-      mobile: { x: -78, y: 1086 },
-      desktop: { x: 259, y: 1294 },
-    },
-    radius: { mobile: 78, desktop: 121 },
-  },
-  // Brown square, no mobile counterpart: just off the right edge
-  {
-    position: {
-      mobile: { x: 513, y: 1251 },
-      desktop: { x: 1481, y: 1595 },
-    },
-    radius: { mobile: 73, desktop: 113 },
-  },
-  // Blue dot (deco)
-  {
-    position: {
-      mobile: { x: -1, y: 1587 },
-      desktop: { x: 331, y: 2155 },
-    },
-    radius: { mobile: 49, desktop: 49 },
-  },
-  // Yellow triangle (deco), no mobile counterpart: just off the right edge
-  {
-    position: {
-      mobile: { x: 486, y: 1975 },
-      desktop: { x: 1525, y: 2765 },
-    },
-    radius: { mobile: 46, desktop: 71 },
-  },
-  // Pink circle
-  {
-    position: {
-      mobile: { x: 18, y: 2539 },
-      desktop: { x: 253, y: 3653 },
-    },
-    radius: { mobile: 76, desktop: 118 },
-  },
-  // Red triangle
-  {
-    position: {
-      mobile: { x: 418, y: 2896 },
-      desktop: { x: 1462, y: 4403 },
-    },
-    radius: { mobile: 87, desktop: 147 },
-  },
-  // Yellow square
-  {
-    position: {
-      mobile: { x: 30, y: 3405 },
-      desktop: { x: 272, y: 4705 },
-    },
-    radius: { mobile: 100, desktop: 150 },
-  },
-];
+// const DUDES: Dude[] = [
+//   // Yellow circle
+//   {
+//     position: {
+//       mobile: { x: 40, y: 185 },
+//       desktop: { x: 296, y: 303 },
+//     },
+//     radius: { mobile: 82, desktop: 129 },
+//   },
+//   // Blue square
+//   {
+//     position: {
+//       mobile: { x: 28, y: 621 },
+//       desktop: { x: 247, y: 663 },
+//     },
+//     radius: { mobile: 83, desktop: 99 },
+//   },
+//   // Blue triangle
+//   {
+//     position: {
+//       mobile: { x: 412, y: 207 },
+//       desktop: { x: 1342, y: 295 },
+//     },
+//     radius: { mobile: 86, desktop: 140 },
+//   },
+//   // Red square
+//   {
+//     position: {
+//       mobile: { x: 424, y: 622 },
+//       desktop: { x: 1438, y: 767 },
+//     },
+//     radius: { mobile: 88, desktop: 131 },
+//   },
+//   // Pink dot (deco), no mobile counterpart
+//   {
+//     position: {
+//       mobile: { x: 1590, y: 521 },
+//       desktop: { x: 1590, y: 521 },
+//     },
+//     radius: { mobile: 48, desktop: 48 },
+//   },
+//   // Brown triangle (deco)
+//   {
+//     position: {
+//       mobile: { x: 326, y: 881 },
+//       desktop: { x: 508, y: 836 },
+//     },
+//     radius: { mobile: 41, desktop: 71 },
+//   },
+//   // Red circle, no mobile counterpart: just off the left edge
+//   {
+//     position: {
+//       mobile: { x: -78, y: 1086 },
+//       desktop: { x: 259, y: 1294 },
+//     },
+//     radius: { mobile: 78, desktop: 121 },
+//   },
+//   // Brown square, no mobile counterpart: just off the right edge
+//   {
+//     position: {
+//       mobile: { x: 513, y: 1251 },
+//       desktop: { x: 1481, y: 1595 },
+//     },
+//     radius: { mobile: 73, desktop: 113 },
+//   },
+//   // Blue dot (deco)
+//   {
+//     position: {
+//       mobile: { x: -1, y: 1587 },
+//       desktop: { x: 331, y: 2155 },
+//     },
+//     radius: { mobile: 49, desktop: 49 },
+//   },
+//   // Yellow triangle (deco), no mobile counterpart: just off the right edge
+//   {
+//     position: {
+//       mobile: { x: 486, y: 1975 },
+//       desktop: { x: 1525, y: 2765 },
+//     },
+//     radius: { mobile: 46, desktop: 71 },
+//   },
+//   // Pink circle
+//   {
+//     position: {
+//       mobile: { x: 18, y: 2539 },
+//       desktop: { x: 253, y: 3653 },
+//     },
+//     radius: { mobile: 76, desktop: 118 },
+//   },
+//   // Red triangle
+//   {
+//     position: {
+//       mobile: { x: 418, y: 2896 },
+//       desktop: { x: 1462, y: 4403 },
+//     },
+//     radius: { mobile: 87, desktop: 147 },
+//   },
+//   // Yellow square
+//   {
+//     position: {
+//       mobile: { x: 30, y: 3405 },
+//       desktop: { x: 272, y: 4705 },
+//     },
+//     radius: { mobile: 100, desktop: 150 },
+//   },
+// ];
 
 export const DUDES_V2: Dude[] = [
   // Pink arch
