@@ -41,10 +41,18 @@ export const DEFAULT_CONFIG = {
     speed: 1,
     /** How long the link stays in its copied state (s) */
     lock: 2.5,
-    /** Velocity rule: time after which "to hover" counts as complete */
-    settleHover: 0.55,
-    /** Velocity rule: time after which "to default" counts as complete */
-    settleDefault: 0.4,
+    /**
+     * Hover ↔ default: each element's duration is scaled by the distance it
+     * has left to travel (so nothing moves faster than in a full transition),
+     * but never below this fraction of the nominal duration.
+     */
+    minReturn: 0.3,
+    /**
+     * Click during default ↔ hover: share of "copy" (letters + crosses)
+     * already in place from which "Hover → copied" plays (after a catch-up);
+     * below it, "Default → copied" plays instead.
+     */
+    hoverPathFrom: 0.5,
   },
   toHover: {
     emailOut: anim(0.16, 0, "back.in", 1.7, 0.3, 0.25),
@@ -53,10 +61,14 @@ export const DEFAULT_CONFIG = {
   },
   toDefault: {
     copyOut: anim(0.5, 0, "power3.out", 1.7, 0.3, 0.08),
-    emailIn: anim(0.78, 0.08, "elastic.out", 1.05, 0.55, 0.15),
+    emailIn: anim(0.78, 0, "elastic.out", 1.05, 0.55, 0.1),
     width: anim(1.5, 0, "elastic.out", 2.2, 1.5),
   },
   hoverToCopied: {
+    /** Catch-up when clicked mid-hover: email letters still leaving */
+    emailOut: anim(0.16, 0, "power2.in", 1, 0.3, 0.1),
+    /** Catch-up when clicked mid-hover: "copy" + crosses still entering */
+    copyIn: anim(0.6, 0, "elastic.out", 1, 0.4, 0.15),
     crossesOut: anim(0.5, 0, "back.in", 1.7),
     yOut: anim(0.3, 0, "back.in", 2),
     copiedIn: anim(0.6, 0.3, "elastic.out", 1, 0.4, 0.2),
@@ -64,7 +76,7 @@ export const DEFAULT_CONFIG = {
     badgeIn: anim(1, 0.3, "elastic.out", 1, 0.3),
     checkDraw: anim(0.27, 0.5, "power1.inOut"),
   },
-  /** Touch devices: no hover state */
+  /** Touch devices (no hover state), and clicks early in default → hover */
   defaultToCopied: {
     emailOut: anim(0.16, 0, "back.in", 1.7, 0.3, 0.2),
     copiedIn: anim(0.7, 0.07, "elastic.out", 1, 0.3, 0.3),
@@ -75,7 +87,7 @@ export const DEFAULT_CONFIG = {
   copiedToDefault: {
     badgeOut: anim(0.25, 0, "back.in", 1.7),
     copiedOut: anim(0.16, 0.05, "back.in", 1.7, 0.3, 0.1),
-    emailIn: anim(0.6, 0.15, "elastic.out", 1, 0.35, 0.15),
+    emailIn: anim(1, 0.15, "elastic.out", 1, 0.55, 0.25),
     width: anim(0.8, 0.15, "elastic.out", 2.2, 0.55),
   },
 };

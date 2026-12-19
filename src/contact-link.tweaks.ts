@@ -53,11 +53,14 @@ const TRANSITION_TITLES: Record<string, string> = {
   toHover: "Default → hover",
   toDefault: "Hover → default",
   hoverToCopied: "Hover → copied",
-  defaultToCopied: "Default → copied (touch)",
+  defaultToCopied: "Default → copied (touch, early click)",
   copiedToDefault: "Copied → default",
 };
 
 const ANIM_TITLES: Record<string, string> = {
+  // Section-specific titles first ("<transition>.<anim>")
+  "hoverToCopied.emailOut": "Catch-up: email out",
+  "hoverToCopied.copyIn": "Catch-up: copy + crosses in",
   emailOut: "Email out",
   emailIn: "Email in",
   copyIn: "Copy + crosses in",
@@ -161,9 +164,14 @@ function createCurve(folder: FolderApi, ease: EaseConfig) {
   return draw;
 }
 
-function addAnim(parent: FolderApi, key: string, anim: AnimConfig) {
+function addAnim(
+  parent: FolderApi,
+  section: string,
+  key: string,
+  anim: AnimConfig,
+) {
   const folder = parent.addFolder({
-    title: ANIM_TITLES[key] ?? key,
+    title: ANIM_TITLES[`${section}.${key}`] ?? ANIM_TITLES[key] ?? key,
     expanded: false,
   });
 
@@ -236,16 +244,16 @@ export function mountTweaks() {
     max: 6,
     step: 0.1,
   });
-  general.addBinding(CONFIG.general, "settleHover", {
-    label: "settle → hover",
-    min: 0.1,
-    max: 2,
+  general.addBinding(CONFIG.general, "minReturn", {
+    label: "min. return ×",
+    min: 0,
+    max: 1,
     step: 0.01,
   });
-  general.addBinding(CONFIG.general, "settleDefault", {
-    label: "settle → default",
-    min: 0.1,
-    max: 2,
+  general.addBinding(CONFIG.general, "hoverPathFrom", {
+    label: "click: hover path from",
+    min: 0,
+    max: 1,
     step: 0.01,
   });
 
@@ -254,7 +262,7 @@ export function mountTweaks() {
     const folder = pane.addFolder({ title, expanded: false });
 
     for (const [animKey, anim] of Object.entries(section)) {
-      syncs.push(addAnim(folder, animKey, anim));
+      syncs.push(addAnim(folder, key, animKey, anim));
     }
   }
 

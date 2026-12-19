@@ -2,7 +2,12 @@ import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 
-import { CONFIG, tween } from "./contact-link.config.ts";
+import {
+  CONFIG,
+  easeString,
+  tween,
+  type AnimConfig,
+} from "./contact-link.config.ts";
 
 gsap.registerPlugin(SplitText, DrawSVGPlugin);
 
@@ -15,10 +20,7 @@ gsap.registerPlugin(SplitText, DrawSVGPlugin);
  */
 
 type State = "default" | "hover" | "copied";
-type Transition = "toHover" | "toDefault" | "toCopied" | "copiedToDefault";
 
-/** Never make an interrupted return faster than this fraction of its nominal duration. */
-const MIN_PROGRESS = 0.15;
 /** Horizontal shift of "copied!" off the pill centre, × link height. */
 const COPIED_SHIFT = 0.14;
 
@@ -47,7 +49,6 @@ let check: SVGPathElement;
 let email = "";
 let state: State = "default";
 let tl: gsap.core.Timeline | null = null;
-let tlKind: Transition | null = null;
 let locked = false;
 let lockElapsed = false;
 let lockTimer: gsap.core.Tween | null = null;
@@ -110,6 +111,10 @@ function measure() {
   m.hoverX = (copiedW - copyW) / 2;
   m.copiedX = Math.min(-COPIED_SHIFT * h, maxCopiedX);
   m.crossExit = crossInset + crossW + 8;
+
+  // Hover zone (::before): same size in every state
+  const zone = Math.max(widthDefault, widthHover, widthCopied);
+  link.style.setProperty("--hover-zone", `${zone}px`);
 }
 
 /** Instantly puts every target in its resting position for `s`. */
@@ -129,46 +134,89 @@ function applyState(s: State) {
   gsap.set(link, { width: m.width[s] });
 }
 
-/**
- * Velocity rule: when reversing a hover/unhover transition mid-way, the
- * return only has to cover the distance travelled so far, so it is sped up
- * proportionally (interrupted at 50% → returns in 50% of its duration).
- */
-function timeScaleFor(kind: Transition) {
-  if (!tl || !tl.isActive() || !tlKind) return 1;
-
-  const previous = tlKind;
-  const reversing =
-    (kind === "toHover" && previous === "toDefault") ||
-    (kind === "toDefault" && previous === "toHover");
-
-  if (!reversing) return 1;
-
-  const settle =
-    previous === "toHover"
-      ? CONFIG.general.settleHover
-      : CONFIG.general.settleDefault;
-  const progress = Math.min(1, tl.time() / settle);
-
-  return 1 / Math.max(progress, MIN_PROGRESS);
-}
-
-function start(kind: Transition, build: (t: gsap.core.Timeline) => void) {
-  const timeScale = timeScaleFor(kind);
-
+function start(build: (t: gsap.core.Timeline) => void) {
   tl?.kill();
   tl = gsap.timeline({
     onComplete: () => {
       tl = null;
-      tlKind = null;
     },
   });
-  tlKind = kind;
   build(tl);
-  tl.timeScale(timeScale * CONFIG.general.speed);
+  tl.timeScale(CONFIG.general.speed);
 
   return tl;
 }
+
+/** Current value of a travelled property (px). */
+function read(el: Element, prop: "y" | "width") {
+  // Width: the inline px value GSAP set, whatever the box-sizing
+  if (prop === "width") return parseFloat((el as HTMLElement).style.width);
+
+  return Number(gsap.getProperty(el, prop));
+}
+
+/**
+ * Hover ↔ default: tweens each target to `to` with a duration proportional to
+ * the distance it has left (`distance` = full travel). An interrupted
+ * transition is thus reversed at the speed of a complete one, never faster:
+ * elements that went all the way take the full duration, those that barely
+ * moved come back quickly, those that didn't move at all are just set.
+ * Delay and stagger shrink with the furthest element of the group.
+ *
+ * Returns when the last moving target starts, and when the group is done.
+ */
+function travel(
+  t: gsap.core.Timeline,
+  targets: Element[],
+  prop: "y" | "width",
+  to: number,
+  distance: number,
+  c: AnimConfig,
+) {
+  // Can exceed 1 when caught mid-overshoot: further away → longer, same speed
+  const ratios = targets.map((el) =>
+    distance > 0 ? Math.min(2, Math.abs(read(el, prop) - to) / distance) : 0,
+  );
+  const reach = Math.max(0, ...ratios);
+  const each =
+    targets.length > 1 ? (c.stagger ?? 0) / (targets.length - 1) : 0;
+  const ease = easeString(c.ease);
+  let order = 0;
+  let lastStart = 0;
+  let end = 0;
+
+  targets.forEach((el, i) => {
+    const ratio = ratios[i];
+
+    if (ratio < 0.005) {
+      t.set(el, { [prop]: to }, 0);
+      return;
+    }
+
+    const at = (c.delay + each * order++) * reach;
+    const duration = c.duration * Math.max(ratio, CONFIG.general.minReturn);
+
+    t.to(el, { [prop]: to, duration, ease }, at);
+    lastStart = at;
+    end = Math.max(end, at + duration);
+  });
+
+  return { lastStart, end };
+}
+
+/** Share of "copy" (letters + crosses) in place: 0 hidden → 1 fully in. */
+function copyShown() {
+  const targets = [crossL, ...cop, slot, crossR];
+  const shown = targets.reduce(
+    (sum, el) => sum + gsap.utils.clamp(0, 1, 1 - read(el, "y") / m.h),
+    0,
+  );
+
+  return shown / targets.length;
+}
+
+/** Whether `el` (a "copy" letter) shows at least partly inside the pill. */
+const isUp = (el: Element) => read(el, "y") < m.h - 0.5;
 
 function toHover() {
   state = "hover";
@@ -178,15 +226,14 @@ function toHover() {
   const h = m.h;
   const c = CONFIG.toHover;
 
-  start("toHover", (t) => {
-    t.to(defaultChars, { y: -h, ...tween(c.emailOut) }, c.emailOut.delay)
-      .to(
-        [crossL, ...cop, slot, crossR],
-        { y: 0, ...tween(c.copyIn) },
-        c.copyIn.delay,
-      )
-      .to(link, { width: m.width.hover, ...tween(c.width) }, c.width.delay)
-      .to(word, { x: m.hoverX, ...tween(c.width) }, c.width.delay);
+  const widthTravel = Math.abs(m.width.default - m.width.hover);
+
+  start((t) => {
+    travel(t, defaultChars, "y", -h, h, c.emailOut);
+    travel(t, [crossL, ...cop, slot, crossR], "y", 0, h, c.copyIn);
+    travel(t, [link], "width", m.width.hover, widthTravel, c.width);
+    // Only moves when coming back from "copied!"
+    t.to(word, { x: m.hoverX, ...tween(c.width) }, c.width.delay);
   });
 }
 
@@ -198,25 +245,26 @@ function toDefault() {
   const h = m.h;
   const c = CONFIG.toDefault;
 
-  start("toDefault", (t) => {
-    t.to(
-      [crossL, ...cop, slot, crossR],
-      { y: h, ...tween(c.copyOut) },
-      c.copyOut.delay,
-    )
-      .to(defaultChars, { y: 0, ...tween(c.emailIn) }, c.emailIn.delay)
-      .to(link, { width: m.width.default, ...tween(c.width) }, c.width.delay);
+  const widthTravel = Math.abs(m.width.default - m.width.hover);
+
+  start((t) => {
+    travel(t, [crossL, ...cop, slot, crossR], "y", h, h, c.copyOut);
+    travel(t, defaultChars, "y", 0, h, c.emailIn);
+    travel(t, [link], "width", m.width.default, widthTravel, c.width);
   });
 }
 
+/**
+ * Picks the choreography from what is actually on screen rather than from the
+ * state: a click early in default → hover (email still mostly there, "copy"
+ * barely in) is closer to the touch flow than to "copy" → "copied!".
+ */
 function toCopied() {
-  const from = state;
-
   state = "copied";
 
   if (reducedMotion.matches) return jump("copied");
 
-  if (from === "hover") hoverToCopied();
+  if (copyShown() >= CONFIG.general.hoverPathFrom) hoverToCopied();
   else defaultToCopied();
 }
 
@@ -224,52 +272,82 @@ function hoverToCopied() {
   const h = m.h;
   const c = CONFIG.hoverToCopied;
 
-  start("toCopied", (t) => {
-    // Finish whatever the hover entrance had left (no-ops when complete)
-    t.to(defaultChars, { y: -h, ...tween(CONFIG.toHover.emailOut) }, 0)
-      .to([...cop, slot], { y: 0, ...tween({ ...c.copiedIn, stagger: 0 }) }, 0)
-      // Crosses roll out on their respective sides
-      .to(
-        crossL,
-        { x: -m.crossExit, y: 0, rotation: -180, ...tween(c.crossesOut) },
-        c.crossesOut.delay,
-      )
+  start((t) => {
+    // Catch-up: finish what the hover entrance had left, by distance (all
+    // no-ops when it was complete). Email first, then "copy" as a wave.
+    const email = travel(t, defaultChars, "y", -h, h, c.emailOut);
+    const copy = travel(t, [crossL, ...cop, slot, crossR], "y", 0, h, c.copyIn);
+    // "copy" → "copied!" starts once the email is gone and every "copy"
+    // letter is on its way
+    const o = Math.max(email.end, copy.lastStart);
+
+    // Crosses roll out on their respective sides (at their current height)
+    t.to(
+      crossL,
+      { x: -m.crossExit, rotation: -180, ...tween(c.crossesOut) },
+      o + c.crossesOut.delay,
+    )
       .to(
         crossR,
-        { x: m.crossExit, y: 0, rotation: 180, ...tween(c.crossesOut) },
-        c.crossesOut.delay,
+        { x: m.crossExit, rotation: 180, ...tween(c.crossesOut) },
+        o + c.crossesOut.delay,
       )
       // "y" → "i", then "ed!"
-      .to(charY, { scale: 0, ...tween(c.yOut) }, c.yOut.delay)
+      .to(charY, { scale: 0, ...tween(c.yOut) }, o + c.yOut.delay)
       .set(extra, { y: 0 }, 0)
-      .to([charI, ...extra], { scale: 1, ...tween(c.copiedIn) }, c.copiedIn.delay)
+      .to(
+        [charI, ...extra],
+        { scale: 1, ...tween(c.copiedIn) },
+        o + c.copiedIn.delay,
+      )
+      // The pill is independent from the letters: not held back
       .to(link, { width: m.width.copied, ...tween(c.width) }, c.width.delay)
       .to(word, { x: m.copiedX, ...tween(c.width) }, c.width.delay)
-      .to(badge, { scale: 1, ...tween(c.badgeIn) }, c.badgeIn.delay)
+      .to(badge, { scale: 1, ...tween(c.badgeIn) }, o + c.badgeIn.delay)
       .to(
         check,
         { drawSVG: "0% 100%", ...tween(c.checkDraw) },
-        c.checkDraw.delay,
+        o + c.checkDraw.delay,
       );
   });
 }
 
-/** Touch devices: straight from the email to "copied!" */
+/**
+ * Straight from the email to "copied!": touch devices, and clicks early in
+ * default → hover (whatever already moved continues from where it is).
+ */
 function defaultToCopied() {
   const h = m.h;
   const c = CONFIG.defaultToCopied;
+  const hc = CONFIG.hoverToCopied;
 
-  start("toCopied", (t) => {
-    t.to(defaultChars, { y: -h, ...tween(c.emailOut) }, c.emailOut.delay)
-      .set([charI, ...extra], { scale: 1 }, 0)
-      .set(charY, { scale: 0 }, 0)
-      .set(word, { x: m.copiedX }, 0)
-      .to(
-        [...cop, slot, ...extra],
-        { y: 0, ...tween(c.copiedIn) },
-        c.copiedIn.delay,
-      )
-      .to(link, { width: m.width.copied, ...tween(c.width) }, c.width.delay)
+  start((t) => {
+    travel(t, defaultChars, "y", -h, h, c.emailOut);
+    // Crosses that started to come in go back down
+    travel(t, [crossL, crossR], "y", h, h, CONFIG.toDefault.copyOut);
+
+    // "y" → "i": instant while hidden below the pill, animated otherwise
+    if (isUp(slot)) {
+      t.to(charY, { scale: 0, ...tween(hc.yOut) }, 0).to(
+        charI,
+        { scale: 1, ...tween({ ...hc.copiedIn, stagger: undefined }) },
+        0,
+      );
+    } else {
+      t.set(charY, { scale: 0 }, 0).set(charI, { scale: 1 }, 0);
+    }
+
+    // Same for the shift of the word
+    if ([...cop, slot].some(isUp)) {
+      t.to(word, { x: m.copiedX, ...tween(c.width) }, c.width.delay);
+    } else {
+      t.set(word, { x: m.copiedX }, 0);
+    }
+
+    t.set(extra, { scale: 1 }, 0);
+    travel(t, [...cop, slot, ...extra], "y", 0, h, c.copiedIn);
+
+    t.to(link, { width: m.width.copied, ...tween(c.width) }, c.width.delay)
       .to(badge, { scale: 1, ...tween(c.badgeIn) }, c.badgeIn.delay)
       .to(
         check,
@@ -289,7 +367,7 @@ function copiedToDefault() {
 
   if (reducedMotion.matches) {
     tl?.kill();
-    tl = tlKind = null;
+    tl = null;
     done();
     return;
   }
@@ -297,7 +375,7 @@ function copiedToDefault() {
   const h = m.h;
   const c = CONFIG.copiedToDefault;
 
-  start("copiedToDefault", (t) => {
+  start((t) => {
     t.to(badge, { scale: 0, ...tween(c.badgeOut) }, c.badgeOut.delay)
       .to(
         [...cop, slot, ...extra],
@@ -307,14 +385,14 @@ function copiedToDefault() {
       .to(defaultChars, { y: 0, ...tween(c.emailIn) }, c.emailIn.delay)
       .to(link, { width: m.width.default, ...tween(c.width) }, c.width.delay);
   }).eventCallback("onComplete", () => {
-    tl = tlKind = null;
+    tl = null;
     done();
   });
 }
 
 function jump(s: State) {
   tl?.kill();
-  tl = tlKind = null;
+  tl = null;
   applyState(s);
 }
 
@@ -402,6 +480,14 @@ async function writeClipboard(text: string) {
 }
 
 async function onClick(e: MouseEvent) {
+  // Outside the pill, in the hover zone (::before): the pill itself is fully
+  // covered by .contact__link__clip, so only the zone targets the link.
+  // detail = 0 for keyboard activation (Enter), which must still copy.
+  if (e.target === link && e.detail > 0) {
+    e.preventDefault();
+    return;
+  }
+
   // Let new-tab / new-window clicks open the mail client as usual
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
     return;
@@ -444,7 +530,7 @@ function onResize(entries: ResizeObserverEntry[]) {
   tl?.progress(1);
   measure();
   tl?.kill();
-  tl = tlKind = null;
+  tl = null;
   applyState(state);
 }
 
@@ -532,7 +618,7 @@ export const CONTACT_LINK = {
     lockTimer?.kill();
     lockTimer = null;
     tl?.kill();
-    tl = tlKind = null;
+    tl = null;
 
     split?.revert();
     split = null;
@@ -541,6 +627,7 @@ export const CONTACT_LINK = {
       { clearProps: "transform" },
     );
     gsap.set(link, { clearProps: "width" });
+    link.style.removeProperty("--hover-zone");
     gsap.set(check, { clearProps: "strokeDasharray,strokeDashoffset" });
 
     section.classList.remove("is-enhanced");

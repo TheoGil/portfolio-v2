@@ -48,13 +48,11 @@
   --badge-inset: calc(var(--height) * 0.095);
 
   position: relative;
-  display: inline-grid;
-  place-items: center;
-  place-items: unsafe center; // Overflow evenly on both sides if it ever has to
+  display: inline-block;
+  vertical-align: top; // No in-flow content: don't sit on a text baseline
   max-width: 100%;
   height: var(--height);
   padding-inline: var(--pad-x);
-  overflow: clip;
   background-color: var(--c-bg-negative);
   color: var(--c-text-negative);
   border-radius: 500px;
@@ -68,6 +66,30 @@
     outline: 3px solid var(--c-bg-negative);
     outline-offset: 4px;
   }
+
+  // Hover zone: as wide as the widest state (--hover-zone, set by
+  // contact-link.ts) whatever the current width, so the pill shrinking under
+  // the pointer doesn't make it leave
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: var(--hover-zone, 100%);
+    translate: -50% 0;
+    cursor: default; // Clicks there do nothing (contact-link.ts)
+  }
+}
+
+.contact__link__clip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  place-items: unsafe center; // Overflow evenly on both sides if it ever has to
+  padding-inline: inherit;
+  border-radius: inherit;
+  overflow: clip;
 }
 
 .contact__link__layer {

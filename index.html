@@ -314,60 +314,63 @@
           <span class="visually-hidden" data-contact-label
             >hello@theogil.cool</span
           >
-          <span
-            class="contact__link__layer"
-            data-layer="default"
-            aria-hidden="true"
-            >hello@theogil.cool</span
-          >
-          <span
-            class="contact__link__layer"
-            data-layer="action"
-            aria-hidden="true"
-          >
-            <img
-              class="contact__link__cross"
-              data-cross="left"
-              src="./src/assets/images/pixelated-cross.svg"
-              alt=""
-              width="44"
-              height="44"
-            />
-            <span class="contact__link__word" data-word
-              ><span class="contact__link__char" data-char>c</span
-              ><span class="contact__link__char" data-char>o</span
-              ><span class="contact__link__char" data-char>p</span
-              ><span class="contact__link__char contact__link__slot" data-slot
-                ><span class="contact__link__char" data-char="i">i</span
-                ><span class="contact__link__char" data-char="y">y</span></span
-              ><span class="contact__link__char" data-char="extra">e</span
-              ><span class="contact__link__char" data-char="extra">d</span
-              ><span class="contact__link__char" data-char="extra">!</span></span
+          <!-- Clips the moving letters; the link itself must not clip (hover zone) -->
+          <span class="contact__link__clip">
+            <span
+              class="contact__link__layer"
+              data-layer="default"
+              aria-hidden="true"
+              >hello@theogil.cool</span
             >
-            <img
-              class="contact__link__cross"
-              data-cross="right"
-              src="./src/assets/images/pixelated-cross.svg"
-              alt=""
-              width="44"
-              height="44"
-            />
+            <span
+              class="contact__link__layer"
+              data-layer="action"
+              aria-hidden="true"
+            >
+              <img
+                class="contact__link__cross"
+                data-cross="left"
+                src="./src/assets/images/pixelated-cross.svg"
+                alt=""
+                width="44"
+                height="44"
+              />
+              <span class="contact__link__word" data-word
+                ><span class="contact__link__char" data-char>c</span
+                ><span class="contact__link__char" data-char>o</span
+                ><span class="contact__link__char" data-char>p</span
+                ><span class="contact__link__char contact__link__slot" data-slot
+                  ><span class="contact__link__char" data-char="i">i</span
+                  ><span class="contact__link__char" data-char="y">y</span></span
+                ><span class="contact__link__char" data-char="extra">e</span
+                ><span class="contact__link__char" data-char="extra">d</span
+                ><span class="contact__link__char" data-char="extra">!</span></span
+              >
+              <img
+                class="contact__link__cross"
+                data-cross="right"
+                src="./src/assets/images/pixelated-cross.svg"
+                alt=""
+                width="44"
+                height="44"
+              />
+            </span>
+            <svg
+              class="contact__link__badge"
+              viewBox="0 0 138 138"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect width="138" height="138" rx="69" fill="currentColor" />
+              <path
+                d="M44.3536 67.6464L61.6464 84.9393C62.037 85.3299 62.6701 85.3299 63.0607 84.9393L93.5 54.5"
+                stroke-width="11"
+                stroke="#1e1e1e"
+                data-check
+              />
+            </svg>
           </span>
-          <svg
-            class="contact__link__badge"
-            viewBox="0 0 138 138"
-            fill="none"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <rect width="138" height="138" rx="69" fill="currentColor" />
-            <path
-              d="M44.3536 67.6464L61.6464 84.9393C62.037 85.3299 62.6701 85.3299 63.0607 84.9393L93.5 54.5"
-              stroke-width="11"
-              stroke="#1e1e1e"
-              data-check
-            />
-          </svg>
         </a>
         <p class="visually-hidden" role="status" data-contact-status></p>
         <ol class="socials list-no-style">
