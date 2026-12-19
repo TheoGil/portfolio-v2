@@ -9,20 +9,144 @@
   @include fluid("margin-bottom", 71px, 94px);
 }
 
-.contact__link {
-  @include fluid("font-size", 28px, 48px);
-  @include fluid("padding-block", 36px, 59px);
-  @include fluid("padding-inline", 43px, 97px);
-  @include fluid("margin-bottom", 100px, 143px);
+// Registered so getComputedStyle() resolves them to px (read by contact-link.ts)
+@property --pad-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 
-  display: inline-block;
+@property --cross-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.contact__hint {
+  display: none;
+  margin: 0 0 16px;
+  font-size: 14px;
+  text-transform: uppercase;
+  opacity: 0.6;
+
+  @media (hover: none) {
+    .contact.is-enhanced & {
+      display: block;
+    }
+  }
+}
+
+.contact__link {
+  @include fluid("--height", 93px, 172px);
+  @include fluid("--pad-x", 32px, 97px, 340px);
+  @include fluid("--cross-inset", 52px, 113px);
+  @include fluid("--cross-gap", 38px, 80px);
+  @include fluid("font-size", 22px, 48px, 340px); // Email must fit on small phones
+  @include fluid("margin-bottom", 100px, 143px);
+  @include fluid("width", 368px, 675px); // No-JS fallback, JS sets the width in px
+
+  --badge-inset: calc(var(--height) * 0.095);
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  place-items: unsafe center; // Overflow evenly on both sides if it ever has to
+  max-width: 100%;
+  height: var(--height);
+  padding-inline: var(--pad-x);
+  overflow: clip;
   background-color: var(--c-bg-negative);
   color: var(--c-text-negative);
-  text-wrap: nowrap;
   border-radius: 500px;
   text-decoration: none;
   text-transform: uppercase;
+  text-wrap: nowrap;
   line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 3px solid var(--c-bg-negative);
+    outline-offset: 4px;
+  }
+}
+
+.contact__link__layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &[data-layer="default"] {
+    grid-area: 1 / 1;
+  }
+
+  // Out of the grid so it spans the padding box (crosses sit at --pad-x)
+  &[data-layer="action"] {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+// Hidden until contact-link.ts takes over (no-JS = plain mailto pill)
+.contact__link__layer[data-layer="action"],
+.contact__link__badge {
+  .contact:not(.is-enhanced) & {
+    visibility: hidden;
+  }
+}
+
+.contact__link__char {
+  display: inline-block;
+  transform-origin: 0% 100%;
+  will-change: transform;
+}
+
+// The "y" of "copy" sits on top of the "i" of "copied" and is swapped for it
+.contact__link__slot {
+  position: relative;
+  transform-origin: 50% 50%;
+}
+
+.contact__link__char[data-char="y"] {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+
+.contact__link__word {
+  display: inline-flex;
+  will-change: transform;
+}
+
+.contact__link__cross {
+  position: absolute;
+  top: calc(50% - 0.5em);
+  width: 1em;
+  height: 1em;
+  will-change: transform;
+
+  &[data-cross="left"] {
+    left: var(--cross-inset);
+  }
+
+  &[data-cross="right"] {
+    right: var(--cross-inset);
+  }
+}
+
+.contact__link__badge {
+  position: absolute;
+  top: var(--badge-inset);
+  right: var(--badge-inset);
+  height: calc(100% - 2 * var(--badge-inset));
+  width: auto;
+  aspect-ratio: 1;
+  color: var(--c-text-negative);
+  overflow: visible;
+  will-change: transform;
+
+  path {
+    stroke: var(--c-bg-negative);
+  }
 }
 
 .socials {

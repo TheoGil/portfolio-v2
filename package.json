@@ -10,8 +10,10 @@
     "bake:its-a-me": "node tools/text-anim/bake.mjs"
   },
   "devDependencies": {
+    "@tweakpane/core": "^2.0.5",
     "opentype.js": "2.0.0",
     "sass-embedded": "^1.108.2",
+    "tweakpane": "^4.0.5",
     "typescript": "~6.0.3",
     "vite": "^8.3.4"
   },
