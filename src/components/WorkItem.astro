@@ -1,0 +1,32 @@
+---
+import { panelId, type Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<li class="work-item flex flex-col align-center">
+  <h3 class="heading h3">
+    <button
+      type="button"
+      class="work-item__button"
+      aria-haspopup="dialog"
+      data-side-panel-open={panelId(project)}
+    >
+      {project.title}
+    </button>
+  </h3>
+
+  <video
+    src={project.preview}
+    loading="lazy"
+    class="work-item__video"
+    autoplay="autoplay"
+    muted="muted"
+    playsinline="playsinline"
+    loop="loop"></video>
+  <div class="work-item__subtitle heading h4">{project.category}</div>
+</li>

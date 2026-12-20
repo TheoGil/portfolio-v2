@@ -1,0 +1,23 @@
+---
+/** Decorative pixel cross (dark), e.g. around the case studies title. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+  width="68"
+  height="68"
+  viewBox="0 0 68 68"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  class={className}
+  aria-hidden="true"
+>
+  <rect x="24" width="20" height="24" fill="#1E1E1E"></rect>
+  <rect x="24" y="44" width="20" height="24" fill="#1E1E1E"></rect>
+  <rect x="44" y="24" width="24" height="20" fill="#1E1E1E"></rect>
+  <rect x="-8.74228e-07" y="24" width="24" height="20" fill="#1E1E1E"></rect>
+</svg>

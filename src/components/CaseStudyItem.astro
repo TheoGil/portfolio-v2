@@ -1,0 +1,69 @@
+---
+/*
+ * Case study link row. The top / bottom lines are animated by
+ * src/bouncy-lines.ts.
+ */
+interface Props {
+  title: string;
+  href: string;
+  /** Accessible name of the link (the visible content is aria-hidden). */
+  label: string;
+  /** Small tag next to the title. */
+  tag?: string;
+}
+
+const { title, href, label, tag = "Case study" } = Astro.props;
+---
+
+<li class="case-studies__item">
+  <a
+    href={href}
+    target="_blank"
+    class="case-studies__item__inner align-center flex"
+  >
+    <svg
+      class="bouncy-line bouncy-line--top"
+      viewBox="0 0 100 2"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M0 1 H100" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <svg
+      class="bouncy-line bouncy-line--bottom"
+      viewBox="0 0 100 2"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M0 1 H100" vector-effect="non-scaling-stroke"></path>
+    </svg>
+    <div class="heading h3 case-studies__item__title" aria-hidden="true">
+      {title}
+    </div>
+    <div class="heading h4 case-studies__item__tag" aria-hidden="true">
+      {tag}
+    </div>
+    <div class="case-studies__item__button" aria-hidden="true">
+      <svg
+        width="46"
+        height="42"
+        viewBox="0 0 46 42"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        class="case-studies__item__arrow"
+      >
+        <path
+          d="M22.0663 2.79834L40.9999 19.2866C42.1445 20.2834 42.1445 21.8996 40.9999 22.8964L22.4117 39.0838"
+          stroke-width="7.42203"
+          stroke="#FCF7F3"></path>
+        <path
+          d="M0.00012207 20.9414L38.7596 20.9414"
+          stroke-width="7.42203"
+          stroke="#FCF7F3"></path>
+      </svg>
+    </div>
+    <span class="visually-hidden">
+      {label}
+    </span>
+  </a>
+</li>

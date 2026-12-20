@@ -37,3 +37,6 @@ tools/text-anim/preview/frames.json
 #AOC
 AOC.html
 src/AOC.js
+
+# Astro generated types
+.astro

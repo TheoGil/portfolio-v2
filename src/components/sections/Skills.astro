@@ -1,0 +1,28 @@
+---
+/** One entry per skill, one string per line. */
+const skills = [
+  ["Gamedev"],
+  ["Shaders"],
+  ["Web", "development"],
+  ["Interactive", "installations"],
+  ["Procedural", "generation"],
+];
+---
+
+<section class="wrapper skills text-center">
+  <h2 class="skills__title heading h2">Skills</h2>
+  <p class="skills__subtitle heading h3">
+    <span aria-hidden="true">&#123;&nbsp;</span>10 years experience<span
+      aria-hidden="true">&nbsp;&#125;</span
+    >
+  </p>
+  <ol class="skills__list list-no-style">
+    {
+      skills.map((lines) => (
+        <li class="skills__item heading">
+          {lines.map((line, i) => (i > 0 ? [<br />, line] : line))}
+        </li>
+      ))
+    }
+  </ol>
+</section>

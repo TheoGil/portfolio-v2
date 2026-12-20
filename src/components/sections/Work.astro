@@ -1,0 +1,11 @@
+---
+import WorkItem from "../WorkItem.astro";
+import { projects } from "../../data/projects";
+---
+
+<section class="wrapper work text-center">
+  <h2 class="work__title heading h2">Work</h2>
+  <ol class="work__list list-no-style flex flex-col align-center">
+    {projects.map((project) => <WorkItem project={project} />)}
+  </ol>
+</section>

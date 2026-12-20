@@ -1,0 +1,36 @@
+---
+import "../styles/index.scss";
+
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Intro from "../components/sections/Intro.astro";
+import Work from "../components/sections/Work.astro";
+import CaseStudies from "../components/sections/CaseStudies.astro";
+import Skills from "../components/sections/Skills.astro";
+import Contact from "../components/sections/Contact.astro";
+import SidePanel from "../components/SidePanel.astro";
+import { projects } from "../data/projects";
+
+// !!!!!!! WIP DO NOT MERGE ON MAIN: set to false (or remove) first !!!!!!!
+const WIP_NOINDEX = true;
+---
+
+<BaseLayout
+  title="Théo Gil - Creative developer"
+  description="Building real-time, interactive graphics for the web, games and physical spaces."
+  canonical="https://theogil.cool/"
+  noindex={WIP_NOINDEX}
+>
+  <main>
+    <Intro />
+    <Work />
+    <CaseStudies />
+    <Skills />
+    <Contact />
+  </main>
+
+  {projects.map((project) => <SidePanel project={project} />)}
+
+  <script>
+    import "../main.ts";
+  </script>
+</BaseLayout>

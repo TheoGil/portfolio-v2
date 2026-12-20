@@ -1,0 +1,25 @@
+---
+import CaseStudyItem from "../CaseStudyItem.astro";
+import PixelCross from "../icons/PixelCross.astro";
+
+const caseStudies = [
+  {
+    title: "Captain Goosebumps",
+    href: "https://www.epic.net/en/article/captain-goosebumps-technical-case-study/",
+    label: "Read the Captain Goosebumps technical case study on epic.net",
+  },
+];
+---
+
+<section class="wrapper case-studies">
+  <h2
+    class="heading h2-small case-studies__title flex align-center justify-center text-center"
+  >
+    <PixelCross class="case-studies__title__decoration" />
+    Case studies
+    <PixelCross class="case-studies__title__decoration" />
+  </h2>
+  <ol class="flex flex-col list-no-style case-studies__list">
+    {caseStudies.map((caseStudy) => <CaseStudyItem {...caseStudy} />)}
+  </ol>
+</section>

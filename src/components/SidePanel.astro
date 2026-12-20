@@ -1,0 +1,56 @@
+---
+/*
+ * Project details dialog, opened by the matching work item button.
+ * Behaviour lives in src/side-panel.ts.
+ */
+import { panelId, type Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { title, facts = [], description = [], links = [] } = project;
+const id = panelId(project);
+---
+
+<dialog class="side-panel" id={id} aria-labelledby={`${id}-title`}>
+  <div class="side-panel__panel">
+    <button type="button" class="side-panel__close" data-side-panel-close>
+      <span class="visually-hidden">Close</span>
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
+        <path d="M1 1L39 39M39 1L1 39" stroke="currentColor" stroke-width="2"
+        ></path>
+      </svg>
+    </button>
+
+    <h2 id={`${id}-title`} class="side-panel__title heading h3">
+      {title}
+    </h2>
+
+    {
+      facts.length > 0 && (
+        <dl class="side-panel__keyfacts flex flex-col">
+          {facts.map(({ label, value }) => (
+            <div class="side-panel__keyfact flex">
+              <dt class="side-panel__keyfact__key heading">{label}</dt>
+              <dd class="side-panel__keyfact__value heading">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    {description.map((paragraph) => <p>{paragraph}</p>)}
+
+    {
+      links.map(({ label, href, variant }) => (
+        <a
+          href={href}
+          target="_blank"
+          class:list={["side-panel__link heading", variant]}
+        >{label}</a>
+      ))
+    }
+  </div>
+</dialog>
