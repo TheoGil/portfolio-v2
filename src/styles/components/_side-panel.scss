@@ -1,0 +1,162 @@
+@use "../mixins" as *;
+
+// Page scroll lock while a panel is open. [open] is removed as soon as a panel
+// starts closing, so the page scrolls again during the slide out.
+html {
+  // Keeps the layout from shifting (and ScrollTrigger from refreshing) when
+  // the scrollbar goes away
+  scrollbar-gutter: stable;
+
+  &:has(.side-panel[open]) {
+    overflow: hidden;
+  }
+}
+
+// Full-viewport wrapper: clicks on it (outside the panel) close it
+.side-panel {
+  // 0 closed, 1 open. Tweened by src/side-panel.ts, drives both the panel and
+  // the overlay so they always move together (and reverse together).
+  --progress: 0;
+  --overlay-opacity: 0.2;
+
+  position: fixed;
+  z-index: 100; // Only matters while closing, out of the top layer
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--c-text);
+  background: transparent;
+  // clip, not hidden: focusing the close button while the panel is still
+  // translated off-screen must not scroll the wrapper
+  overflow: clip;
+
+  // Not ::backdrop for the overlay: it disappears as soon as close() is
+  // called, before the panel has slid out
+  &::backdrop {
+    background: transparent;
+  }
+
+  // Overlay over the main content. Clicks on it target the dialog itself.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--c-bg-negative);
+    opacity: calc(var(--progress) * var(--overlay-opacity));
+  }
+
+  // Stays rendered after [open] is removed, until the slide out is done.
+  // See src/side-panel.ts
+  &.is-visible {
+    display: block;
+  }
+
+  // Closing: clicks go through to the page, so it can be re-opened
+  &:not([open]) {
+    pointer-events: none;
+  }
+}
+
+.side-panel__panel {
+  @include fluid("padding", 24px, 60px);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(100%, 600px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--c-bg);
+  border-left: 2px solid var(--c-text);
+  translate: calc((1 - var(--progress)) * 100%) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  font-family:
+    sans-serif,
+    Google Sans;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 21px;
+  line-height: 150%;
+  letter-spacing: 0%;
+
+  // Fade instead of slide
+  @media (prefers-reduced-motion: reduce) {
+    translate: none;
+    opacity: var(--progress);
+  }
+}
+
+.side-panel__close {
+  // Extra hit area around the icon, cancelled by negative margins so the icon
+  // stays aligned with the panel padding
+  --hit: 8px;
+
+  display: block;
+  margin: calc(var(--hit) * -1) calc(var(--hit) * -1) 0 auto;
+  padding: var(--hit);
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+
+  svg {
+    @include fluid("width", 32px, 40px);
+
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--c-bg-negative);
+    outline-offset: 2px;
+  }
+}
+
+.side-panel__keyfact {
+  justify-content: space-between;
+  gap: 20px;
+  padding: 30px 0;
+  border-top: 2px currentColor solid;
+
+  &:last-child {
+    border-bottom: 2px currentColor solid;
+  }
+}
+
+.side-panel__keyfact__key,
+.side-panel__keyfact__value {
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.side-panel__link {
+  font-family: Marsipan;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 18px;
+  line-height: 100%;
+  letter-spacing: 4%;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 44px;
+  border-radius: 100px;
+
+  &.primary {
+    background-color: var(--c-bg-negative);
+    color: var(--c-text-negative);
+  }
+
+  &.secondary {
+    color: var(--c-text);
+    border: 2px currentColor solid;
+  }
+}

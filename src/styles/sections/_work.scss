@@ -69,3 +69,24 @@
   margin: 12px auto;
   object-fit: cover;
 }
+
+// Whole card is clickable (see src/side-panel.ts), the title is the button
+.work-item > * {
+  cursor: pointer;
+}
+
+.work-item__button {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--c-bg-negative);
+    outline-offset: 4px;
+  }
+}

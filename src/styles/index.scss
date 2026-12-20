@@ -9,6 +9,7 @@
 @use "./sections/background-canvas";
 @use "./sections/skills";
 @use "./sections/contact";
+@use "./components/side-panel";
 
 :root {
   font-size: 18px;

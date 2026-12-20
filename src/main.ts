@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BOUNCY_LINES } from "./bouncy-lines.ts";
 import { ITS_A_ME } from "./its-a-me.ts";
 import { CONTACT_LINK } from "./contact-link.ts";
+import { SIDE_PANEL } from "./side-panel.ts";
 // import { BACKGROUND_CANVAS } from "./backgroundCanvas.ts";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -138,6 +139,7 @@ ITS_A_ME.enable();
 WORKS.enable();
 BOUNCY_LINES.enable();
 CONTACT_LINK.enable();
+SIDE_PANEL.enable();
 
 // BACKGROUND_CANVAS.setSize();
 // BACKGROUND_CANVAS.render();

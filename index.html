@@ -57,7 +57,16 @@
         <ol class="work__list list-no-style flex flex-col align-center">
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">Captain Goosebumps</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-captain-goosebumps"
+              >
+                Captain Goosebumps
+              </button>
+            </h3>
             <video
               src="./src/assets/videos/captain-goosbumps-preview.mp4"
               loading="lazy"
@@ -72,7 +81,16 @@
 
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">Giga Game</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-giga-game"
+              >
+                Giga Game
+              </button>
+            </h3>
 
             <video
               src="./src/assets/videos/giga-game-preview.mp4"
@@ -88,7 +106,16 @@
 
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">BEA BAU 2024</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-bea-bau-2024"
+              >
+                BEA BAU 2024
+              </button>
+            </h3>
 
             <video
               src="./src/assets/videos/bea-2024-preview.mp4"
@@ -106,7 +133,16 @@
 
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">Red Bull (Un)serious Race</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-red-bull-unserious-race"
+              >
+                Red Bull (Un)serious Race
+              </button>
+            </h3>
 
             <video
               src="./src/assets/videos/red-bull-preview.mp4"
@@ -122,7 +158,16 @@
 
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">BEA BAU 2023</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-bea-bau-2023"
+              >
+                BEA BAU 2023
+              </button>
+            </h3>
 
             <video
               src="./src/assets/videos/bea-2023-preview.mp4"
@@ -140,7 +185,16 @@
 
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">Tofu Design Studio</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-tofu-design-studio"
+              >
+                Tofu Design Studio
+              </button>
+            </h3>
 
             <video
               src="./src/assets/videos/tofu-preview.webm"
@@ -156,7 +210,16 @@
 
           <!-- Item -->
           <li class="work-item flex flex-col align-center">
-            <h3 class="heading h3">Au Bon Coin</h3>
+            <h3 class="heading h3">
+              <button
+                type="button"
+                class="work-item__button"
+                aria-haspopup="dialog"
+                data-side-panel-open="panel-au-bon-coin"
+              >
+                Au Bon Coin
+              </button>
+            </h3>
 
             <video
               src="./src/assets/videos/au-bon-coin-preview.mp4"
@@ -341,10 +404,14 @@
                 ><span class="contact__link__char" data-char>p</span
                 ><span class="contact__link__char contact__link__slot" data-slot
                   ><span class="contact__link__char" data-char="i">i</span
-                  ><span class="contact__link__char" data-char="y">y</span></span
+                  ><span class="contact__link__char" data-char="y"
+                    >y</span
+                  ></span
                 ><span class="contact__link__char" data-char="extra">e</span
                 ><span class="contact__link__char" data-char="extra">d</span
-                ><span class="contact__link__char" data-char="extra">!</span></span
+                ><span class="contact__link__char" data-char="extra"
+                  >!</span
+                ></span
               >
               <img
                 class="contact__link__cross"
@@ -401,6 +468,263 @@
         </ol>
       </section>
     </main>
+
+    <!-- Side panel: Captain Goosebumps -->
+    <dialog
+      class="side-panel"
+      id="panel-captain-goosebumps"
+      aria-labelledby="panel-captain-goosebumps-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+
+        <h2
+          id="panel-captain-goosebumps-title"
+          class="side-panel__title heading h3"
+        >
+          Captain Goosebumps
+        </h2>
+
+        <dl class="side-panel__keyfacts flex flex-col">
+          <div class="side-panel__keyfact flex">
+            <dt class="side-panel__keyfact__key heading">Type</dt>
+            <dd class="side-panel__keyfact__value heading">Game</dd>
+          </div>
+          <div class="side-panel__keyfact flex">
+            <dt class="side-panel__keyfact__key heading">Year</dt>
+            <dd class="side-panel__keyfact__value heading">2025</dd>
+          </div>
+          <div class="side-panel__keyfact flex">
+            <dt class="side-panel__keyfact__key heading">Agency</dt>
+            <dd class="side-panel__keyfact__value heading">EPIC Agency</dd>
+          </div>
+          <div class="side-panel__keyfact flex">
+            <dt class="side-panel__keyfact__key heading">Awards</dt>
+            <dd class="side-panel__keyfact__value heading">SOTD, FWA</dd>
+          </div>
+        </dl>
+
+        <p>
+          Play as a skiing goose and give the world its colors back by
+          collecting magical orbs in this self initiated infinite runner WebGL
+          game!
+        </p>
+
+        <p>
+          Play as a skiing goose and give the world its colors back by
+          collecting magical orbs in this self initiated infinite runner WebGL
+          game!
+        </p>
+
+        <a
+          href="https://goosebumps.epic.net/"
+          target="_blank"
+          class="side-panel__link heading primary"
+          >See live</a
+        >
+        <a
+          href="https://www.epic.net/en/work/captain-goosebumps/"
+          target="_blank"
+          class="side-panel__link heading secondary"
+          >Read case study</a
+        >
+      </div>
+    </dialog>
+
+    <!-- Side panel: Giga Game -->
+    <dialog
+      class="side-panel"
+      id="panel-giga-game"
+      aria-labelledby="panel-giga-game-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+        <h2 id="panel-giga-game-title" class="side-panel__title heading h3">
+          Giga Game
+        </h2>
+        <!-- Project content (key facts, description, media) goes here -->
+      </div>
+    </dialog>
+
+    <!-- Side panel: BEA BAU 2024 -->
+    <dialog
+      class="side-panel"
+      id="panel-bea-bau-2024"
+      aria-labelledby="panel-bea-bau-2024-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+        <h2 id="panel-bea-bau-2024-title" class="side-panel__title heading h3">
+          BEA BAU 2024
+        </h2>
+        <!-- Project content (key facts, description, media) goes here -->
+      </div>
+    </dialog>
+
+    <!-- Side panel: Red Bull (Un)serious Race -->
+    <dialog
+      class="side-panel"
+      id="panel-red-bull-unserious-race"
+      aria-labelledby="panel-red-bull-unserious-race-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+        <h2
+          id="panel-red-bull-unserious-race-title"
+          class="side-panel__title heading h3"
+        >
+          Red Bull (Un)serious Race
+        </h2>
+        <!-- Project content (key facts, description, media) goes here -->
+      </div>
+    </dialog>
+
+    <!-- Side panel: BEA BAU 2023 -->
+    <dialog
+      class="side-panel"
+      id="panel-bea-bau-2023"
+      aria-labelledby="panel-bea-bau-2023-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+        <h2 id="panel-bea-bau-2023-title" class="side-panel__title heading h3">
+          BEA BAU 2023
+        </h2>
+        <!-- Project content (key facts, description, media) goes here -->
+      </div>
+    </dialog>
+
+    <!-- Side panel: Tofu Design Studio -->
+    <dialog
+      class="side-panel"
+      id="panel-tofu-design-studio"
+      aria-labelledby="panel-tofu-design-studio-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+        <h2
+          id="panel-tofu-design-studio-title"
+          class="side-panel__title heading h3"
+        >
+          Tofu Design Studio
+        </h2>
+        <!-- Project content (key facts, description, media) goes here -->
+      </div>
+    </dialog>
+
+    <!-- Side panel: Au Bon Coin -->
+    <dialog
+      class="side-panel"
+      id="panel-au-bon-coin"
+      aria-labelledby="panel-au-bon-coin-title"
+    >
+      <div class="side-panel__panel">
+        <button type="button" class="side-panel__close" data-side-panel-close>
+          <span class="visually-hidden">Close</span>
+          <svg
+            viewBox="0 0 40 40"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M1 1L39 39M39 1L1 39"
+              stroke="currentColor"
+              stroke-width="2"
+            />
+          </svg>
+        </button>
+        <h2 id="panel-au-bon-coin-title" class="side-panel__title heading h3">
+          Au Bon Coin
+        </h2>
+        <!-- Project content (key facts, description, media) goes here -->
+      </div>
+    </dialog>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
