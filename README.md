@@ -2,7 +2,7 @@
 
 - [ ] Work video previews
 - [ ] Skills
-- [ ] Contact
+- [x] Contact
 - [ ] Footer
-- [ ] Work side pannel
+- [x] Work side pannel
 - [ ] Navigation
