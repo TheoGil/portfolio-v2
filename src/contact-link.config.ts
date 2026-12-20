@@ -1,6 +1,6 @@
 /*
  * Timings of the contact link animations (seconds).
- * Live-editable through the Tweakpane panel (dev, or any build with ?tweak).
+ * Live-editable through the Tweakpane panel: add ?tweak to the URL.
  */
 
 export type EaseConfig = {

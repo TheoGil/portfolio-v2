@@ -588,11 +588,8 @@ export const CONTACT_LINK = {
     resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(section);
 
-    // Timing panel: always in dev, in builds with ?tweak
-    if (
-      import.meta.env.DEV ||
-      new URLSearchParams(location.search).has("tweak")
-    ) {
+    // Timing panel: hidden unless the URL has ?tweak (dev and builds)
+    if (new URLSearchParams(location.search).has("tweak")) {
       const { mountTweaks } = await import("./contact-link.tweaks.ts");
 
       if (current === generation) tweaks = mountTweaks();
